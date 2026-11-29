@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="A gamified daily calisthenics training companion.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Rep Quest — Calisthenics RPG</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--ink:#f3f6ff;--muted:#a9b4ca;--lime:#c5f36b;--cyan:#6ee7f2;--line:#2d3a56;--red:#ff8e8e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2a46 0,#0b1020 55%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:760px;margin:auto;padding:24px 18px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px;font-size:20px}.logo{width:40px;height:40px;border-radius:13px;background:var(--lime);color:#111827;display:grid;place-items:center;font-weight:1000;font-size:20px}
+main{max-width:760px;margin:auto;padding:12px 18px 100px}.eyebrow{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.05;margin:8px 0 10px}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}.muted{color:var(--muted)}.small{font-size:13px}
+.panel{background:linear-gradient(145deg,rgba(29,41,66,.97),rgba(19,28,47,.97));border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0002}
+.hero{background:linear-gradient(130deg,#263b55,#18253d 65%,#253b35);position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:20px;top:4px;font-size:110px;color:#c5f36b18}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.stat{background:#0b1426a8;border:1px solid #ffffff12;border-radius:14px;padding:11px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar{height:9px;border-radius:20px;background:#0b1426;overflow:hidden;margin:9px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--cyan));border-radius:20px;transition:width .3s}
+button,select{font:inherit}button{border:0;border-radius:13px;padding:12px 16px;background:var(--lime);color:#111827;font-weight:850;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#293751;color:var(--ink);border:1px solid #3a4b69}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.danger{background:#472c3a;color:#ffd5d5}.full{width:100%}
+.quest{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}.quest:last-child{border:0}.check{width:26px;height:26px;flex:0 0 26px;border-radius:9px;background:#0c1729;border:1px solid #40516e;display:grid;place-items:center;color:var(--lime)}
+.exercise{padding:15px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.tag{font-size:11px;color:var(--cyan);font-weight:800;text-transform:uppercase;letter-spacing:.8px}.exercise p{margin:5px 0;color:var(--muted);font-size:14px}.exercise input{width:76px;background:#0b1426;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1020ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:9px 8px calc(9px + env(safe-area-inset-bottom))}nav .inner{width:min(760px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{background:transparent;color:var(--muted);padding:8px 5px;font-size:12px}nav button.active{background:#26364f;color:var(--lime)}
+.screen{display:none}.screen.active{display:block}.pill{display:inline-block;border:1px solid #52633b;color:var(--lime);border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800}.timer{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums;text-align:center;margin:10px}.center{text-align:center}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}select{width:100%;background:#0b1426;color:var(--ink);border:1px solid var(--line);padding:12px;border-radius:11px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--lime);color:#111827;padding:11px 16px;border-radius:12px;font-weight:800;z-index:9;display:none;box-shadow:0 8px 25px #0005}
+@media(min-width:600px){main{padding-top:20px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">R</div> REP QUEST</div><span class="pill">CALISTHENICS RPG</span></header>
+<main>
+<section id="home" class="screen active">
+ <div class="panel hero">
+  <div class="eyebrow" id="todayLabel">TODAY'S QUEST</div>
+  <h1 id="greeting">Build your strength.<br>Earn your XP.</h1>
+  <p class="muted" id="dayFocus">Your next training adventure is ready.</p>
+  <div class="stats">
+   <div class="stat"><b id="level">1</b><span>Level</span></div>
+   <div class="stat"><b id="xp">0</b><span>Total XP</span></div>
+   <div class="stat"><b id="streak">0 🔥</b><span>Day streak</span></div>
+  </div>
+  <div class="row small" style="margin-top:15px"><span>Level progress</span><b id="xpProgress">0 / 100 XP</b></div><div class="bar"><i id="xpBar" style="width:0%"></i></div>
+ </div>
+ <div class="panel">
+  <div class="row"><div><div class="eyebrow">DAILY MISSION</div><h2 id="missionTitle">The Foundation Run</h2></div><span class="pill" id="missionTime">~20 MIN</span></div>
+  <p class="muted" id="missionDesc">A balanced session to build your base.</p>
+  <div class="row"><span class="small muted" id="missionCount">5 exercises · 100 XP reward</span><button id="startBtn">Start quest →</button></div>
+ </div>
+ <div class="panel">
+  <div class="row"><h2>Today's side quests</h2><span class="small muted">Bonus XP</span></div>
+  <div id="sideQuests"></div>
+ </div>
+ <p class="small muted center">Rest days are part of getting stronger. Your plan adapts across the week.</p>
+</section>
+<section id="train" class="screen">
+ <div class="row"><div><div class="eyebrow">ACTIVE QUEST</div><h1 style="font-size:30px" id="trainTitle">Training</h1></div><span class="pill" id="stepLabel">0 / 5</span></div>
+ <div class="panel">
+  <div class="row"><span class="tag" id="exerciseType">BODYWEIGHT</span><span class="small muted" id="exerciseRest">Rest 60 sec</span></div>
+  <h2 id="exerciseName" style="font-size:25px;margin-top:8px">Squats</h2>
+  <p class="muted" id="exerciseDesc">Keep your chest lifted and move with control.</p>
+  <div class="grid2"><div class="stat"><b id="exerciseTarget">2 × 8</b><span>Target</span></div><div class="stat"><b id="exerciseMuscle">Legs</b><span>Focus</span></div></div>
+  <div class="row" style="margin-top:15px"><label style="margin:0">Sets completed</label><input id="setsDone" type="number" min="0" max="10" value="2" aria-label="Sets completed"></div>
+  <div class="row" style="margin-top:14px"><button class="secondary" id="prevBtn">← Back</button><button id="completeExercise">Complete exercise ✓</button></div>
+ </div>
+ <div class="panel center">
+  <div class="eyebrow">REST TIMER</div><div class="timer" id="timer">01:00</div>
+  <div class="row"><button class="secondary" id="timerStart">Start timer</button><button class="ghost" id="timerReset">Reset</button></div>
+ </div>
+ <button class="full ghost" id="quitBtn">Pause quest and return home</button>
+</section>
+<section id="progress" class="screen">
+ <div class="eyebrow">YOUR ADVENTURE LOG</div><h1 style="font-size:32px">Progress</h1>
+ <div class="panel"><div class="stats">
+  <div class="stat"><b id="pWorkouts">0</b><span>Quests won</span></div><div class="stat"><b id="pMinutes">0</b><span>Minutes trained</span></div><div class="stat"><b id="pBadges">0</b><span>Badges</span></div>
+ </div></div>
+ <div class="panel"><h2>Achievements</h2><div id="badges" class="grid2"></div></div>
+ <div class="panel"><h2>Training settings</h2>
+  <label for="levelChoice">Starting level</label><select id="levelChoice"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
+  <label for="daysChoice">Training days per week</label><select id="daysChoice"><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select>
+  <label for="durationChoice">Session length</label><select id="durationChoice"><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select>
+  <button class="full" id="saveSettings" style="margin-top:15px">Save settings</button>
+  <p class="small muted">Progress is stored on this device. Clearing browser data may erase it.</p>
+ </div>
+</section>
+</main>
+<nav><div class="inner"><button class="active" data-screen="home">🏠<br>Quest</button><button data-screen="train">⚔️<br>Training</button><button data-screen="progress">🏆<br>Progress</button></div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const defaultState={xp:0,streak:0,lastDone:"",workouts:0,minutes:0,badges:[],level:"beginner",days:3,duration:20,doneDays:[],sideDone:[],completedToday:false};
+let state={...defaultState,...JSON.parse(localStorage.getItem("repquest")||"{}")};
+const save=()=>localStorage.setItem("repquest",JSON.stringify(state));
+const plans={
+ beginner:[
+  {name:"Incline push-ups",sets:2,reps:"6–10",focus:"Chest & arms",rest:60,desc:"Use a sturdy counter or wall. Keep your body in one straight line; lower with control.",type:"PUSH"},
+  {name:"Bodyweight squats",sets:2,reps:"8–12",focus:"Legs",rest:60,desc:"Sit your hips back, keep heels grounded, and stand tall without rushing.",type:"LEGS"},
+  {name:"Glute bridges",sets:2,reps:"10–12",focus:"Glutes",rest:45,desc:"Lie on your back, feet planted. Lift hips by squeezing glutes; avoid arching your back.",type:"POSTERIOR"},
+  {name:"Bird dogs",sets:2,reps:"6 each side",focus:"Core",rest:45,desc:"On hands and knees, extend opposite arm and leg. Keep hips level and move slowly.",type:"CORE"},
+  {name:"Dead bug",sets:2,reps:"6 each side",focus:"Core",rest:45,desc:"Keep lower back gently connected to the floor as opposite arm and leg extend.",type:"CORE"}
+ ],
+ intermediate:[
+  {name:"Push-ups",sets:3,reps:"8–12",focus:"Chest & arms",rest:75,desc:"Brace your core, keep elbows at a comfortable angle, and lower as one unit.",type:"PUSH"},
+  {name:"Reverse lunges",sets:3,reps:"8 each side",focus:"Legs",rest:60,desc:"Step back softly, lower under control, and drive through the front foot.",type:"LEGS"},
+  {name:"Pike push-ups",sets:2,reps:"6–10",focus:"Shoulders",rest:75,desc:"Hips high, head travels forward and down between hands. Use a smaller range if needed.",type:"PUSH"},
+  {name:"Single-leg glute bridge",sets:2,reps:"8 each side",focus:"Glutes",rest:60,desc:"Keep hips level as you lift. Switch sides after each set.",type:"POSTERIOR"},
+  {name:"Hollow hold",sets:3,reps:"15–25 sec",focus:"Core",rest:45,desc:"Brace and keep lower back down. Bend knees or raise arms if your back lifts.",type:"CORE"}
+ ],
+ advanced:[
+  {name:"Decline push-ups",sets:3,reps:"8–12",focus:"Chest & shoulders",rest:90,desc:"Feet on a low stable step, body straight, and controlled range. Lower the height if form slips.",type:"PUSH"},
+  {name:"Bulgarian split squats",sets:3,reps:"8 each side",focus:"Legs",rest:75,desc:"Use a low stable support. Keep front foot planted and descend only as far as comfortable.",type:"LEGS"},
+  {name:"Pike push-ups",sets:3,reps:"8–10",focus:"Shoulders",rest:90,desc:"Keep hips high and lower head between hands with control.",type:"PUSH"},
+  {name:"Single-leg glute bridge",sets:3,reps:"10 each side",focus:"Glutes",rest:60,desc:"Keep pelvis level and pause briefly at the top.",type:"POSTERIOR"},
+  {name:"Hollow hold",sets:3,reps:"25–35 sec",focus:"Core",rest:45,desc:"Maintain a braced trunk and a comfortable lower-back position.",type:"CORE"}
+ ]
+};
+const restPlan=[{name:"Recovery & mobility",sets:1,reps:"8–12 min",focus:"Recovery",rest:0,desc:"Easy walk, shoulder circles, hip circles, cat-cow and gentle mobility. Keep it comfortable.",type:"RECOVERY"}];
+const dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let currentPlan=[],idx=0,timerId=null,remaining=60,sessionStarted=0,doneExercises=0;
+function todayKey(){let d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function planForToday(){let d=new Date().getDay(),trainDays=Number(state.days);let trainingSlots=trainDays===3?[1,3,5]:trainDays===4?[1,2,4,6]:[1,2,3,5,6];return trainingSlots.includes(d)?plans[state.level]:restPlan}
+function render(){
+ let date=new Date();$("todayLabel").textContent=date.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+ let plan=planForToday(),rest=plan===restPlan;
+ $("dayFocus").textContent=rest?"Recovery day — recharge to come back stronger.":`${plan.length} movements · ${state.duration} minute target`;
+ $("missionTitle").textContent=rest?"Recovery Recharge":["Foundation Builder","Strength Expedition","Core & Control"][new Date().getDay()%3];
+ $("missionDesc").textContent=rest?"Light movement and mobility. No XP pressure — recovery counts.":"Build strength with controlled bodyweight movements. Scale reps to keep good form.";
+ $("missionTime").textContent=rest?"8–12 MIN":`~${state.duration} MIN`;
+ $("missionCount").textContent=rest?"Mobility · recovery day":`${plan.length} exercises · 100 XP reward`;
+ $("startBtn").textContent=rest?"Start recovery →":"Start quest →";
+ $("startBtn").disabled=state.completedToday&&state.lastDone===todayKey();
+ $("level").textContent=1+Math.floor(state.xp/100);$("xp").textContent=state.xp;$("streak").textContent=state.streak+" 🔥";
+ let inLevel=state.xp%100;$("xpProgress").textContent=`${inLevel} / 100 XP`;$("xpBar").style.width=inLevel+"%";
+ $("pWorkouts").textContent=state.workouts;$("pMinutes").textContent=state.minutes;$("pBadges").textContent=state.badges.length;
+ $("levelChoice").value=state.level;$("daysChoice").value=state.days;$("durationChoice").value=state.duration;
+ let sq=[["Warm-up","Do 2 minutes of easy movement",10],["Move mindfully","Take 5 slow breaths between sets",5],["Cool down","Finish with 2 minutes of gentle mobility",10]];
+ $("sideQuests").innerHTML=sq.map((q,i)=>`<div class="quest"><div class="check">${state.sideDone.includes(i+todayKey())?"✓":"+"}</div><div style="flex:1"><b>${q[0]}</b><div class="small muted">${q[1]}</div></div><button class="secondary" data-side="${i}" ${state.sideDone.includes(i+todayKey())?"disabled":""}>+${q[2]} XP</button></div>`).join("");
+ $("badges").innerHTML=[["First Quest","Complete your first workout","workouts",1],["On a Roll","Complete 3 workouts","workouts",3],["Consistent","Complete 7 workouts","workouts",7],["XP Hunter","Earn 500 XP","xp",500],["Streak Starter","Build a 3-day streak","streak",3],["Time Warrior","Train for 120 minutes","minutes",120]].map(b=>`<div class="stat"><b>${state.badges.includes(b[0])?"🏅":"🔒"} ${b[0]}</b><span>${b[1]}</span></div>`).join("");
+}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1900)}
+function showScreen(s){document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===s));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.screen===s));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+$("startBtn").onclick=()=>{currentPlan=planForToday();idx=0;doneExercises=0;sessionStarted=Date.now();showScreen("train");showExercise()};
+function showExercise(){
+ let e=currentPlan[idx];$("trainTitle").textContent=planForToday()===restPlan?"Recovery Recharge":"Today's training";
+ $("stepLabel").textContent=`${idx+1} / ${currentPlan.length}`;$("exerciseType").textContent=e.type;$("exerciseName").textContent=e.name;$("exerciseDesc").textContent=e.desc;
+ $("exerciseTarget").textContent=e.sets+" × "+e.reps;$("exerciseMuscle").textContent=e.focus;$("exerciseRest").textContent=e.rest?`Rest ${e.rest} sec`:"Easy pace";
+ $("setsDone").value=e.sets;$("prevBtn").disabled=idx===0;$("completeExercise").textContent=idx===currentPlan.length-1?"Finish quest ★":"Complete exercise ✓";
+ remaining=e.rest||60;updateTimer();
+}
+$("prevBtn").onclick=()=>{if(idx>0){idx--;showExercise()}};
+$("completeExercise").onclick=()=>{let n=Math.max(0,Math.min(10,Number($("setsDone").value)||0));if(n===0){toast("Log at least one set to continue");return}doneExercises++;if(idx<currentPlan.length-1){idx++;showExercise()}else{finishQuest()}};
+function finishQuest(){
+ stopTimer();let mins=Math.max(1,Math.round((Date.now()-sessionStarted)/60000));let isRest=currentPlan===restPlan;
+ state.xp+=isRest?15:100;state.workouts+=isRest?0:1;state.minutes+=isRest?mins:Math.max(mins,Math.round(state.duration*.65));
+ let today=todayKey();if(state.lastDone!==today){let y=new Date();y.setDate(y.getDate()-1);let yesterday=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();state.streak=state.lastDone===yesterday?state.streak+1:1;state.lastDone=today}
+ state.completedToday=true;state.doneDays.push(today);checkBadges();save();render();showScreen("home");toast(isRest?"Recovery logged · +15 XP":"Quest complete · +100 XP");
+}
+function checkBadges(){let tests=[["First Quest",state.workouts>=1],["On a Roll",state.workouts>=3],["Consistent",state.workouts>=7],["XP Hunter",state.xp>=500],["Streak Starter",state.streak>=3],["Time Warrior",state.minutes>=120]];tests.forEach(([n,ok])=>{if(ok&&!state.badges.includes(n)){state.badges.push(n);state.xp+=25;toast("Badge unlocked: "+n+" +25 XP")}})}
+$("quitBtn").onclick=()=>{stopTimer();showScreen("home")};
+function updateTimer(){$("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+$("timerStart").onclick=()=>{if(timerId){stopTimer();$("timerStart").textContent="Resume timer";return} $("timerStart").textContent="Pause timer";timerId=setInterval(()=>{remaining=Math.max(0,remaining-1);updateTimer();if(!remaining){stopTimer();$("timerStart").textContent="Start timer";toast("Rest complete — let's go!")}},1000)};
+$("timerReset").onclick=()=>{stopTimer();remaining=currentPlan[idx]?.rest||60;updateTimer();$("timerStart").textContent="Start timer"};
+$("saveSettings").onclick=()=>{state.level=$("levelChoice").value;state.days=Number($("daysChoice").value);state.duration=Number($("durationChoice").value);state.completedToday=false;save();render();toast("Training plan updated")};
+$("sideQuests").onclick=e=>{let b=e.target.closest("[data-side]");if(!b)return;let i=Number(b.dataset.side),key=i+todayKey();if(!state.sideDone.includes(key)){state.sideDone.push(key);let amount=[10,5,10][i];state.xp+=amount;checkBadges();save();render();toast("Side quest cleared · +"+amount+" XP")}};
+render();
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
